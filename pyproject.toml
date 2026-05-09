@@ -1,26 +1,12 @@
 [project]
-name = "ml-sandbox"
+name = "ml-healthcare"
 version = "0.0.1"
 authors = [{ name = "David Tokar", email = "1413david@gmail.com" }]
-description = "Local ML sandbox"
+description = ""
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
 
-[project.optional-dependencies]
-dev = [
-    "ruff",
-    "pytest",
-    "black",
-    "black[jupyter]"
-]
-
-notebook = [
-    "ipykernel",
-    "jupyterlab"
-]
-
-ml = [
+dependencies = [
     "numpy",
     "pandas",
     "polars",
@@ -29,7 +15,21 @@ ml = [
     "matplotlib",
     "seaborn",
     "plotly",
+    "pandera>=0.31.1",
+    "shap>=0.51.0",
+    "torch>=2.11.0",
+    "torchvision>=0.26.0",
 ]
+
+[project.optional-dependencies]
+dev = [
+    "ruff",
+    "pytest",
+    "black[jupyter]",
+    "ipykernel",
+    "jupyterlab"
+]
+
 
 [build-system]
 requires = ["setuptools>=68", "wheel"]
