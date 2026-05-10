@@ -1,3 +1,5 @@
+import random
+
 from enum import StrEnum
 from pathlib import Path
 
@@ -8,12 +10,13 @@ from PIL import ImageOps
 from torchvision import transforms
 
 
-PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
+# PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
+PROJECT_ROOT: Path = Path("/home/dtokar/ml4h_data/p2")
 DATA_DIR: Path = PROJECT_ROOT / "data"
 CHEST_XRAY_DIR: Path = DATA_DIR / "chest_xray"
 
-# Target size: 512x512.
-IMAGE_SIZE: int = 512
+# Target size: 224x224.
+IMAGE_SIZE: int = 224
 
 
 class PneumoniaLabel(StrEnum):
@@ -37,13 +40,19 @@ def _pad_to_square(img: Image.Image) -> Image.Image:
     max_side = max(w, h)
     delta_w = max_side - w
     delta_h = max_side - h
-    padding = (delta_w // 2, delta_h // 2, delta_w - delta_w // 2, delta_h - delta_h // 2)
+    padding = (
+        delta_w // 2,
+        delta_h // 2,
+        delta_w - delta_w // 2,
+        delta_h - delta_h // 2,
+    )
     return ImageOps.expand(img, padding, fill=0)
 
 
 # ---------------------------------------------------------------------------
 # Data loading
 # ---------------------------------------------------------------------------
+
 
 def _load_split(split_dir: Path) -> tuple[list[Path], list[int]]:
     """Load all image paths and integer labels from a split directory."""
@@ -61,6 +70,8 @@ def _load_split(split_dir: Path) -> tuple[list[Path], list[int]]:
 
 def load_chest_xray_splits(
     data_dir: Path = CHEST_XRAY_DIR,
+    val_pct: float = 0.20,
+    seed: int = 42,
 ) -> tuple[
     list[Path],
     list[int],
@@ -71,24 +82,39 @@ def load_chest_xray_splits(
 ]:
     """Return (train_paths, train_labels, val_paths, val_labels, test_paths, test_labels).
 
+    Val is carved from train. Test is the predefined test split, untouched.
+
+    Args:
+        data_dir:  Root directory containing train/val/test subdirectories.
+        val_pct:   Fraction of train to use for validation. Default 0.20.
+        seed:      Random seed for reproducible splits.
+
     Labels: 0 = NORMAL, 1 = PNEUMONIA.
-    No preprocessing applied — raw paths returned for downstream transforms.
     """
-    train_paths, train_labels = _load_split(data_dir / "train")
-    val_paths, val_labels = _load_split(data_dir / "val")
+    if not (0 < val_pct < 1):
+        raise ValueError("val_pct must be between 0 and 1 (exclusive).")
+
+    train_paths_raw, train_labels_raw = _load_split(data_dir / "train")
     test_paths, test_labels = _load_split(data_dir / "test")
 
+    rng = random.Random(seed)
+    indices = list(range(len(train_paths_raw)))
+    rng.shuffle(indices)
+    train_paths_raw = [train_paths_raw[i] for i in indices]
+    train_labels_raw = [train_labels_raw[i] for i in indices]
+
+    n_val = int(len(train_paths_raw) * val_pct)
+    val_paths, val_labels = train_paths_raw[:n_val], train_labels_raw[:n_val]
+    train_paths, train_labels = train_paths_raw[n_val:], train_labels_raw[n_val:]
+
     print(
-        f"Train: {len(train_paths)} images "
-        f"({sum(train_labels)} pneumonia / {len(train_labels) - sum(train_labels)} normal)"
+        f"Train: {len(train_paths)} images ({sum(train_labels)} pneumonia / {len(train_labels) - sum(train_labels)} normal)"
     )
     print(
-        f"Val:   {len(val_paths)} images "
-        f"({sum(val_labels)} pneumonia / {len(val_labels) - sum(val_labels)} normal)"
+        f"Val:   {len(val_paths)} images ({sum(val_labels)} pneumonia / {len(val_labels) - sum(val_labels)} normal)"
     )
     print(
-        f"Test:  {len(test_paths)} images "
-        f"({sum(test_labels)} pneumonia / {len(test_labels) - sum(test_labels)} normal)"
+        f"Test:  {len(test_paths)} images ({sum(test_labels)} pneumonia / {len(test_labels) - sum(test_labels)} normal)"
     )
 
     return train_paths, train_labels, val_paths, val_labels, test_paths, test_labels
@@ -108,11 +134,13 @@ def load_image_tensor(
     """
     img = Image.open(path).convert("RGB")
     if clean:
-        t = transforms.Compose([
-            transforms.Grayscale(num_output_channels=1),
-            transforms.Lambda(_pad_to_square),
-            transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
-            transforms.ToTensor(),
-        ])
+        t = transforms.Compose(
+            [
+                transforms.Grayscale(num_output_channels=1),
+                transforms.Lambda(_pad_to_square),
+                transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
+                transforms.ToTensor(),
+            ]
+        )
         return t(img)
     return transforms.ToTensor()(img)

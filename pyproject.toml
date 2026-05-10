@@ -19,6 +19,7 @@ dependencies = [
     "shap>=0.51.0",
     "torch>=2.11.0",
     "torchvision>=0.26.0",
+    "captum>=0.9.0",
 ]
 
 [project.optional-dependencies]
