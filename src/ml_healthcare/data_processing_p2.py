@@ -10,10 +10,10 @@ from PIL import ImageOps
 from torchvision import transforms
 
 
-# PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
-PROJECT_ROOT: Path = Path("/home/dtokar/ml4h_data/p2")
-DATA_DIR: Path = PROJECT_ROOT / "data"
+PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
+DATA_DIR: Path = Path("/home/dtokar/ml4h_data/p2/data")
 CHEST_XRAY_DIR: Path = DATA_DIR / "chest_xray"
+ARTIFACTS_DIR = PROJECT_ROOT / "src" / "ml_healthcare" / "part_2" / "artifacts"
 
 # Target size: 224x224.
 IMAGE_SIZE: int = 224
