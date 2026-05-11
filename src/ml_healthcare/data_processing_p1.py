@@ -12,8 +12,14 @@ from pandera.pandas import Parser
 from sklearn.preprocessing import StandardScaler
 
 
+# EDIT THIS
+DATA_DIR: Path = Path(
+    "/workspaces/ml_4_health_care_explainability_and_interpretability/data"
+)
+# EDIT THIS
+
 PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
-DATA_DIR: Path = PROJECT_ROOT / "data"
+
 HEART_DATA: Path = DATA_DIR / "heart.csv"
 SPLITS_HEART_DATA: Path = DATA_DIR / "splits_heart.csv"
 

@@ -37,10 +37,10 @@ class LightPneumoNet(nn.Module):
         super().__init__()
 
         self.features = nn.Sequential(
-            _conv_block(in_ch=1, out_ch=16, kernel=5, pool=3),  # block 1
-            _conv_block(in_ch=16, out_ch=32, kernel=5, pool=3),  # block 2
-            _conv_block(in_ch=32, out_ch=64, kernel=3, pool=2),  # block 3
-            _conv_block(in_ch=64, out_ch=128, kernel=3, pool=2),  # block 4
+            _conv_block(in_ch=1, out_ch=16, kernel=5, pool=3),
+            _conv_block(in_ch=16, out_ch=32, kernel=5, pool=3),
+            _conv_block(in_ch=32, out_ch=64, kernel=3, pool=2),
+            _conv_block(in_ch=64, out_ch=128, kernel=3, pool=2),
         )
 
         with torch.no_grad():

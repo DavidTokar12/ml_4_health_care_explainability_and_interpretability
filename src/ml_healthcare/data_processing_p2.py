@@ -10,8 +10,13 @@ from PIL import ImageOps
 from torchvision import transforms
 
 
-PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
+# EDIT THIS
 DATA_DIR: Path = Path("/home/dtokar/ml4h_data/p2/data")
+# EDIT THIS
+
+
+PROJECT_ROOT: Path = Path(__file__).resolve().parents[2]
+
 CHEST_XRAY_DIR: Path = DATA_DIR / "chest_xray"
 ARTIFACTS_DIR = PROJECT_ROOT / "src" / "ml_healthcare" / "part_2" / "artifacts"
 
