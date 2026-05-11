@@ -15,7 +15,6 @@ DATA_DIR: Path = Path("/home/dtokar/ml4h_data/p2/data")
 CHEST_XRAY_DIR: Path = DATA_DIR / "chest_xray"
 ARTIFACTS_DIR = PROJECT_ROOT / "src" / "ml_healthcare" / "part_2" / "artifacts"
 
-# Target size: 224x224.
 IMAGE_SIZE: int = 224
 
 
@@ -128,7 +127,7 @@ def load_image_tensor(
 
     Args:
         path:  Path to the image file.
-        clean: If True (default), applies grayscale → pad-to-square → 512×512
+        clean: If True (default), applies grayscale → pad-to-square → 512x512
                resize → ToTensor(). If False, returns the raw PIL image converted
                to a tensor with no resizing or colour conversion (useful for EDA).
     """
